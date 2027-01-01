@@ -203,6 +203,15 @@ T{ CBUF BUF 100 FID2 @ READ-FILE -> 100 0 }T
 T{ PAD 37 BUF 37 S= -> TRUE }T
 T{ FID2 @ CLOSE-FILE -> 0 }T
 
+\ Read right after shrinking. Do not call FILE-SIZE in between because
+\ that can hide stale data left in the I/O buffer.
+T{ FN2 R/W BIN OPEN-FILE SWAP FID2 ! -> 0 }T
+T{ 37. FID2 @ RESIZE-FILE -> 0 }T
+T{ 0. FID2 @ REPOSITION-FILE -> 0 }T
+T{ CBUF BUF 100 FID2 @ READ-FILE -> 37 0 }T
+T{ PAD 37 BUF 37 S= -> TRUE }T
+T{ FID2 @ CLOSE-FILE -> 0 }T
+
 \ ----------------------------------------------------------------------------
 TESTING DELETE-FILE
 
