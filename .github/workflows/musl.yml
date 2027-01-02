@@ -1,0 +1,31 @@
+name: Musl
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build with musl libc
+    # The other Linux workflows use glibc. This one uses musl, which is a smaller C library.
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v2
+
+    - name: Install musl
+      run: |
+        sudo apt-get update
+        sudo apt-get -y --no-install-recommends -o Acquire::Retries=3 install musl-tools
+
+    # Do not set ASAN=1 because the GCC address sanitizer does not support musl.
+    - name: Build and Test
+      working-directory: ${{github.workspace}}/platforms/unix
+      run: make test CC=musl-gcc
+
+    - name: Check that musl was used
+      working-directory: ${{github.workspace}}/platforms/unix
+      run: readelf -l pforth_standalone | grep ld-musl
