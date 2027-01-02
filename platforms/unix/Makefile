@@ -111,15 +111,15 @@ LDFLAGS = $(XLDFLAGS)
 COMPILE = $(CC) $(CFLAGS) $(CPPFLAGS) $(ASANOPTS)
 LINK = $(CC) $(LDFLAGS) $(ASANOPTS)
 
-.SUFFIXES: .c .o .eo
+.SUFFIXES: .c .o .e.o
 
 PFOBJS     = $(PFSOURCE:.c=.o)
-PFEMBOBJS  = $(PFSOURCE:.c=.eo)
+PFEMBOBJS  = $(PFSOURCE:.c=.e.o)
 
 %.o: %.c $(PFINCLUDES)
 	$(COMPILE) -c -o $@ $<
 
-%.eo: %.c $(PFINCLUDES) pfdicdat.h
+%.e.o: %.c $(PFINCLUDES) pfdicdat.h
 	$(COMPILE) $(EMBCCOPTS) -c -o $@ $<
 
 .PHONY: all clean test
