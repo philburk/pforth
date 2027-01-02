@@ -90,7 +90,9 @@ defer msec
     THEN
 ;
 
-variable rand-seed here rand-seed !
+\ Seed with a relative address so that the saved dictionary does not depend
+\ on where the dictionary was loaded in memory.
+variable rand-seed here codebase - rand-seed !
 : random ( -- random_number )
     rand-seed @
     31421 * 6927 +

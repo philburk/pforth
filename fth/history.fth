@@ -436,6 +436,7 @@ variable KH-INSIDE        ( true if we are scrolling inside the history buffer )
     kh-span @ 0>
     IF kh-buffer kh-span @ kh.add.line
     THEN
+    0 kh-address !  ( do not leave a stale address in the dictionary )
     kh-span @
 ;
 

@@ -442,7 +442,7 @@
 ;
 
 : 0STACKP  ( stack -- , clear stack)
-    8 swap !
+    2 cells swap !  ( offset of first data location )
 ;
 
 32 :stack ustack
