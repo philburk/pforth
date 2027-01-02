@@ -28,10 +28,11 @@ typedef int bool_t;
 
 static bool_t TruncateFile( FileStream *File, long Newsize );  /* Shrink the file FILE to NEWSIZE.  Return non-FALSE on error. */
 
-#if defined( __CYGWIN__) || defined( __FreeBSD__) || defined(__NetBSD__)  || defined(__minix__) /* __unix__ */
-/*  Cygwin, FreeBSD, NetBSD and (Manjaro)Linux all define "__unix__", 
+#if defined( __CYGWIN__) || defined( __FreeBSD__) || defined(__NetBSD__)  || defined(__minix__) || defined(__linux__) /* __unix__ */
+/*  Cygwin, FreeBSD, NetBSD and (Manjaro)Linux all define "__unix__",
       which might also be defined on incompatible platforms as well (so we do not use it).
-      Linux is excluded from the if statement in order to test the portable code on build.
+      Linux is included because freopen(NULL,...) does not truncate the file when using musl libc.
+      The portable code below is still used on other platforms, for example macOS.
     This uses Unix specific APIs to work around problems with the portable implementation.
 */
 
@@ -42,9 +43,13 @@ static bool_t TruncateFile( FileStream *File, long Newsize )
 {
 	bool_t Error = TRUE;
 	int fd;
+	/* Rewind and flush so that stdio does not keep buffered data from beyond NEWSIZE. */
+	if( fseek( File, 0, SEEK_SET ) != 0 ) return Error;
+	if( fflush( File ) != 0 ) return Error;
 	if(  -1  !=  ( fd = fileno(File) )  )
 	{
-		if( 0 == ftruncate(fd, Newsize) )
+		/* Leave the file position at the new end, like the portable version. */
+		if( 0 == ftruncate(fd, Newsize) && 0 == fseek( File, 0, SEEK_END ) )
 			Error = FALSE;
 	}
 	return Error;
